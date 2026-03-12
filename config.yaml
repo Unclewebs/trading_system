@@ -1,0 +1,116 @@
+# ============================================================
+#  Day-Trading AI System – Master Configuration
+# ============================================================
+
+# --- Zerodha Kite Connect credentials ---
+broker:
+  name: kite
+  api_key: "YOUR_API_KEY"
+  api_secret: "YOUR_API_SECRET"
+  access_token: ""
+  request_token: ""
+  redirect_url: "http://127.0.0.1:5555/callback"
+
+# --- Account & risk ---
+account:
+  capital: 500000
+  max_position_size: 50000
+  risk_per_trade: 0.01
+  daily_loss_cap: 0.03
+  max_open_trades: 5
+
+# --- Universe / watchlist ---
+universe:
+  exchange: "NSE"
+  watchlist_limit: 30
+  min_avg_volume: 500000
+  min_price: 50
+  max_price: 5000
+  min_liquidity_score: 0.6
+  pre_market_gap_pct: 1.5
+
+# --- Data ---
+data:
+  bar_interval: "5minute"
+  lookback_bars: 100
+  stream_mode: "websocket"
+  poll_interval_sec: 5
+
+# --- Indicator parameters ---
+indicators:
+  ema_fast: 9
+  ema_slow: 20
+  ema_trend: 50
+  atr_period: 14
+  rsi_period: 14
+  rsi_overbought: 70
+  rsi_oversold: 30
+  vwap_window: "session"
+
+# --- Setup-specific ---
+setups:
+  momentum_breakout:
+    min_volume_surge: 1.5
+    breakout_margin_pct: 0.2
+    rr_ratio: 2.0
+    atr_stop_mult: 1.5
+  vwap_reversion:
+    max_distance_atr: 2.0
+    mean_revert_target_atr: 1.0
+    atr_stop_mult: 1.0
+    rr_ratio: 1.5
+  trend_pullback:
+    pullback_depth_atr: 1.0
+    atr_stop_mult: 1.2
+    rr_ratio: 2.0
+  range_play:
+    range_min_bars: 20
+    range_atr_width: 3.0
+    atr_stop_mult: 0.8
+    rr_ratio: 1.5
+
+# --- Filters ---
+filters:
+  require_volume_confirm: true
+  min_bar_body_pct: 0.4
+  require_rsi_confirm: false
+
+# --- Trade management ---
+management:
+  trail_method: "atr"
+  trail_atr_mult: 1.5
+  trail_ma_period: 9
+  breakeven_trigger_r: 1.0
+  runner_pct: 0.25
+  max_hold_bars: 60
+
+# --- Execution ---
+execution:
+  order_type: "LIMIT"
+  product_type: "MIS"
+  slippage_buffer_pct: 0.05
+  rate_limit_orders_per_sec: 3
+  dry_run: true
+
+# --- Observability ---
+logging:
+  level: "INFO"
+  log_file: "logs/trading.log"
+  json_format: true
+
+ledger:
+  db_path: "data/trades.db"
+
+webhook:
+  enabled: false
+  host: "127.0.0.1"
+  port: 5555
+
+# --- Session times (IST) ---
+session:
+  pre_market_start: "09:00"
+  market_open: "09:15"
+  market_close: "15:30"
+  no_new_entry_after: "15:00"
+  force_exit_by: "15:20"
+  timezone: "Asia/Kolkata"

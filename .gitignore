@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+
+# Data & logs
+logs/*.log
+data/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Sensitive — never commit real credentials
+# (config.yaml contains placeholder values by default;
+#  replace with your own keys locally but do NOT commit them)
