@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Signal Dashboard</title>
+    <style>
+        :root {
+            --bg: #0f1117;
+            --card: #1a1d29;
+            --border: #2a2d3a;
+            --text: #e1e4ea;
+            --muted: #8b8fa3;
+            --green: #00c853;
+            --red: #ff1744;
+            --blue: #448aff;
+            --orange: #ff9100;
+            --yellow: #ffd600;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+        .header h1 span { color: var(--blue); }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .last-scan {
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--blue);
+            color: #fff;
+        }
+        .btn-primary:hover { background: #5c9aff; }
+        .btn-primary:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Instructions Banner */
+        .instructions-banner {
+            background: linear-gradient(135deg, #1a237e 0%, #0d47a1 100%);
+            border: 1px solid #1565c0;
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+        }
+        .instructions-banner h2 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #90caf9;
+        }
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .step-num {
+            background: var(--blue);
+            color: #fff;
+            min-width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .step-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #e3f2fd;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Signal Cards */
+        .signals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 16px;
+        }
+        .signal-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+        .signal-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--blue);
+        }
+        .signal-card.buy { border-top: 3px solid var(--green); }
+        .signal-card.sell { border-top: 3px solid var(--red); }
+
+        .signal-header {
+            padding: 16px 20px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .signal-symbol {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .signal-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-buy { background: rgba(0,200,83,0.15); color: var(--green); }
+        .badge-sell { background: rgba(255,23,68,0.15); color: var(--red); }
+
+        .signal-setup {
+            padding: 0 20px 12px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .signal-setup span { color: var(--orange); font-weight: 600; }
+
+        .signal-prices {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1px;
+            background: var(--border);
+            margin: 0 20px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .price-box {
+            background: var(--bg);
+            padding: 12px 8px;
+            text-align: center;
+        }
+        .price-label {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .price-value {
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+        .price-entry { color: var(--blue); }
+        .price-sl { color: var(--red); }
+        .price-tp { color: var(--green); }
+
+        .signal-meta {
+            padding: 12px 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+        .meta-item {
+            text-align: center;
+        }
+        .meta-label {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+        .meta-value {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .signal-reason {
+            padding: 10px 20px 16px;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Zerodha Action Box */
+        .kite-action {
+            background: #111722;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+        }
+        .kite-action h4 {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--orange);
+            margin-bottom: 8px;
+        }
+        .kite-steps {
+            font-size: 12px;
+            line-height: 1.8;
+            color: var(--text);
+        }
+        .kite-steps .highlight {
+            background: rgba(68,138,255,0.15);
+            color: var(--blue);
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
+        .kite-steps .hl-green {
+            background: rgba(0,200,83,0.15);
+            color: var(--green);
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        .kite-steps .hl-red {
+            background: rgba(255,23,68,0.15);
+            color: var(--red);
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        /* No signals */
+        .no-signals {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--muted);
+        }
+        .no-signals h2 { font-size: 20px; margin-bottom: 8px; color: var(--text); }
+        .no-signals p { font-size: 14px; }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #fff3;
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Confidence bar */
+        .confidence-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+        .confidence-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .header { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+            .container { padding: 12px; }
+            .signals-grid { grid-template-columns: 1fr; }
+            .steps { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 <span>Trading</span> Signal Dashboard</h1>
+        <div class="header-right">
+            <span class="last-scan" id="lastScan">Last scan: {{ last_scan }}</span>
+            <button class="btn btn-primary" id="scanBtn" onclick="triggerScan()">
+                🔍 Scan Now
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Demo Mode Banner -->
+        {% if is_demo %}
+        <div id="demoBanner" style="background: linear-gradient(135deg, #b71c1c 0%, #e65100 100%); border: 1px solid #ff5722; border-radius: 10px; padding: 16px 24px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
+            <span style="font-size: 28px;">⚠️</span>
+            <div>
+                <div style="font-size: 15px; font-weight: 700; color: #fff;">DEMO MODE — Sample Data</div>
+                <div style="font-size: 13px; color: #ffccbc; margin-top: 4px;">
+                    Yahoo Finance is blocked on your network. Signals below use <b>generated sample data</b> for illustration only.
+                    Run from a home/unrestricted network for real market data.
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- How to use banner -->
+        <div class="instructions-banner">
+            <h2>📋 How to Execute Trades on Zerodha Kite</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <div class="step-text">Open <strong>kite.zerodha.com</strong> and log in with your credentials</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <div class="step-text">Search the <strong>symbol</strong> shown on the signal card</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <div class="step-text">Click <strong>B</strong> (Buy) or <strong>S</strong> (Sell) as indicated</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">4</div>
+                    <div class="step-text">Set order type to <strong>LIMIT</strong>, enter the <strong>Entry Price</strong></div>
+                </div>
+                <div class="step">
+                    <div class="step-num">5</div>
+                    <div class="step-text">Set product to <strong>MIS</strong> (intraday) and enter <strong>Qty</strong></div>
+                </div>
+                <div class="step">
+                    <div class="step-num">6</div>
+                    <div class="step-text">After fill, place a <strong>SL order</strong> at the Stop Loss price shown</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">7</div>
+                    <div class="step-text">Place a <strong>Target order</strong> (LIMIT) at the Target price to book profit</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">8</div>
+                    <div class="step-text">Monitor & exit all positions <strong>before 3:20 PM</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-card">
+                <div class="stat-value" id="totalSignals">{{ signals|length }}</div>
+                <div class="stat-label">Active Signals</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="color: var(--green)" id="buyCount">0</div>
+                <div class="stat-label">Buy Signals</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="color: var(--red)" id="sellCount">0</div>
+                <div class="stat-label">Sell Signals</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="color: var(--orange)" id="avgRR">—</div>
+                <div class="stat-label">Avg R:R Ratio</div>
+            </div>
+        </div>
+
+        <!-- Signal Cards -->
+        <div class="signals-grid" id="signalsGrid">
+            <!-- Rendered by JS -->
+        </div>
+    </div>
+
+    <script>
+        let signals = {{ signals | tojson }};
+        renderSignals(signals);
+        updateStats(signals);
+
+        function renderSignals(sigs) {
+            const grid = document.getElementById('signalsGrid');
+            if (!sigs || sigs.length === 0) {
+                grid.innerHTML = `
+                    <div class="no-signals" style="grid-column: 1/-1;">
+                        <h2>No signals found</h2>
+                        <p>Click "Scan Now" to scan the market, or wait for the next auto-scan.<br>
+                        Signals appear when setups meet all confirmation criteria.</p>
+                    </div>`;
+                return;
+            }
+            grid.innerHTML = sigs.map(s => renderCard(s)).join('');
+        }
+
+        function renderCard(s) {
+            const isBuy = s.side === 'BUY';
+            const sideClass = isBuy ? 'buy' : 'sell';
+            const badgeClass = isBuy ? 'badge-buy' : 'badge-sell';
+            const confPct = Math.round(s.confidence * 100);
+            const confColor = confPct >= 70 ? 'var(--green)' : confPct >= 50 ? 'var(--orange)' : 'var(--red)';
+            const exitSide = isBuy ? 'SELL' : 'BUY';
+            const slType = isBuy ? 'SL' : 'SL';
+
+            return `
+            <div class="signal-card ${sideClass}">
+                <div class="signal-header">
+                    <span class="signal-symbol">${s.symbol}</span>
+                    <span class="signal-badge ${badgeClass}">${s.side}</span>
+                </div>
+                <div class="signal-setup">Setup: <span>${s.setup}</span></div>
+
+                <div class="signal-prices">
+                    <div class="price-box">
+                        <div class="price-label">Entry Price</div>
+                        <div class="price-value price-entry">₹${s.entry_price.toFixed(2)}</div>
+                    </div>
+                    <div class="price-box">
+                        <div class="price-label">Stop Loss</div>
+                        <div class="price-value price-sl">₹${s.stop_loss.toFixed(2)}</div>
+                    </div>
+                    <div class="price-box">
+                        <div class="price-label">Target</div>
+                        <div class="price-value price-tp">₹${s.target.toFixed(2)}</div>
+                    </div>
+                </div>
+
+                <div class="signal-meta">
+                    <div class="meta-item">
+                        <div class="meta-label">R:R Ratio</div>
+                        <div class="meta-value">${s.risk_reward}x</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Qty (Hint)</div>
+                        <div class="meta-value">${s.quantity_hint}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Confidence</div>
+                        <div class="meta-value" style="color:${confColor}">${confPct}%</div>
+                        <div class="confidence-bar"><div class="confidence-fill" style="width:${confPct}%;background:${confColor}"></div></div>
+                    </div>
+                </div>
+
+                <div class="signal-reason">💡 ${s.reason}</div>
+
+                <div class="kite-action">
+                    <h4>🟠 Zerodha Kite Steps</h4>
+                    <div class="kite-steps">
+                        1. Search <span class="highlight">${s.symbol}</span> → click <span class="${isBuy ? 'hl-green' : 'hl-red'}">${s.side}</span><br>
+                        2. Order: <span class="highlight">LIMIT</span> · Price: <span class="highlight">₹${s.entry_price.toFixed(2)}</span> · Qty: <span class="highlight">${s.quantity_hint}</span> · Product: <span class="highlight">MIS</span><br>
+                        3. After fill → place <span class="hl-red">SL order</span> at <span class="hl-red">₹${s.stop_loss.toFixed(2)}</span><br>
+                        4. Place <span class="hl-green">Target order</span> (${exitSide} LIMIT) at <span class="hl-green">₹${s.target.toFixed(2)}</span>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function updateStats(sigs) {
+            const total = sigs.length;
+            const buys = sigs.filter(s => s.side === 'BUY').length;
+            const sells = sigs.filter(s => s.side === 'SELL').length;
+            const avgRR = total > 0 ? (sigs.reduce((a, s) => a + s.risk_reward, 0) / total).toFixed(1) : '—';
+            document.getElementById('totalSignals').textContent = total;
+            document.getElementById('buyCount').textContent = buys;
+            document.getElementById('sellCount').textContent = sells;
+            document.getElementById('avgRR').textContent = total > 0 ? avgRR + 'x' : '—';
+        }
+
+        async function triggerScan() {
+            const btn = document.getElementById('scanBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Scanning...';
+            try {
+                const res = await fetch('/scan', { method: 'POST' });
+                const data = await res.json();
+                signals = data.signals;
+                renderSignals(signals);
+                updateStats(signals);
+                document.getElementById('lastScan').textContent = 'Last scan: ' + data.last_scan;
+            } catch (e) {
+                alert('Scan failed: ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🔍 Scan Now';
+            }
+        }
+
+        // Auto-refresh signals every 60 seconds
+        setInterval(async () => {
+            try {
+                const res = await fetch('/api/signals');
+                const data = await res.json();
+                if (data.signals) {
+                    signals = data.signals;
+                    renderSignals(signals);
+                    updateStats(signals);
+                    document.getElementById('lastScan').textContent = 'Last scan: ' + data.last_scan;
+                    // Update demo banner visibility
+                    const banner = document.getElementById('demoBanner');
+                    if (banner) banner.style.display = data.is_demo ? 'flex' : 'none';
+                }
+            } catch (e) { /* silent */ }
+        }, 60000);
+    </script>
+</body>
+</html>

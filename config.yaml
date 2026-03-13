@@ -34,7 +34,7 @@ data:
   bar_interval: "5minute"
   lookback_bars: 100
   stream_mode: "websocket"
-  poll_interval_sec: 5
+  poll_interval_sec: 60
 
 # --- Indicator parameters ---
 indicators:
